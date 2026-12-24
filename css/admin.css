@@ -23,3 +23,4 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 #msg{position:fixed;bottom:80px;inset-inline:12px;margin:auto;width:fit-content;background:var(--navy2);color:#fff;border-radius:20px;padding:8px 18px;z-index:20}#msg:empty{display:none}
 @media(max-width:600px){.appbar h1{font-size:.95rem}.appbar img{width:34px;height:34px}.fields{grid-template-columns:1fr}.card2{padding:14px}.actions .switch{width:100%}.actions .gold{flex:1}}
 #dash .card2{margin:0 0 14px}#dash .dims legend{font-size:.85rem}
+@media(max-width:600px){.actions{gap:8px}.actions .switch{width:auto;margin:0 0 0 0;flex:1 1 40%}.actions>button{flex:1;white-space:nowrap;padding:8px 6px;font-size:.8rem}}

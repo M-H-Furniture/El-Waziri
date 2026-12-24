@@ -19,15 +19,15 @@ tab('products');
 let items=[];
 function ask(p){$('#confirm p').textContent=`حذف «${p.name}» نهائيًا؟ لا يمكن التراجع.`;$('#confirm').showModal();
  $('#no').onclick=()=>$('#confirm').close();
- $('#yes').onclick=async()=>{$('#confirm').close();say('جارٍ الحذف');try{await call('deleteProduct',{id:p.id});if(f.elements.id.value===p.id)f.reset();say('تم الحذف');await list()}catch{}}}
-function edit(p){for(const k of ['id','name','cat','price','sale','saleStart','saleEnd','desc','wood','fabric','color','status'])f.elements[k].value=p[k]||'';f.active.checked=String(p.active)==='1';Catalog.splitSize(p.size).forEach((v,i)=>f.elements[['w','l','d'][i]].value=v);images=[...p.images];thumbs();tab('form')}
+ $('#yes').onclick=async()=>{$('#confirm').close();say('جارٍ الحذف');try{await call('deleteProduct',{id:p.id});if(f.elements.id.value===p.id)f.reset();say('تم الحذف');await list();tab('products')}catch{}}}
+function edit(p){for(const k of ['id','name','cat','price','sale','desc','wood','fabric','color','status'])f.elements[k].value=p[k]||'';f.active.checked=String(p.active)==='1';f.sold.checked=p.status==='sold';if(p.status==='sold')f.status.value='';$('#del').hidden=false;$('#del').onclick=()=>ask(p);Catalog.splitSize(p.size).forEach((v,i)=>f.elements[['w','l','d'][i]].value=v);images=[...p.images];thumbs();tab('form')}
 function draw(){const q=$('#find').value.trim().toLowerCase();
  $('#list').replaceChildren(...items.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)).map(p=>{const d=document.createElement('div'),acts=document.createElement('span'),on=String(p.active)==='1';d.className='item';
   const btn=(t,c,fn)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className=c;x.onclick=fn;acts.append(x)};
   btn('تعديل','ghost',()=>edit(p));btn('حذف','danger',()=>ask(p));
   if(on){const v=document.createElement('a');v.href='product.html?id='+encodeURIComponent(p.id);v.target='_blank';v.textContent='عرض في الموقع';v.className='ghost';acts.append(v)}
   const pic=document.createElement(p.images[0]?'img':'i'),info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');
-  if(p.images[0]){pic.src=p.images[0];pic.alt=''}title.textContent=p.name;meta.textContent=`${p.code} • ${p.cat} • ${Catalog.money(Catalog.pricing(p).current)}${on?'':' • مخفي'}`;info.append(title,meta);d.append(pic,info,acts);return d}))}
+  if(p.images[0]){pic.src=p.images[0];pic.alt=''}title.textContent=p.name;meta.textContent=`${p.code} • ${p.cat} • ${Catalog.money(Catalog.pricing(p).current)}${p.status==='sold'?' • تم البيع':''}${on?'':' • مخفي'}`;info.append(title,meta);d.append(pic,info,acts);return d}))}
 async function list(){items=await call('adminList');draw()}
 $('#find').oninput=draw;
 $('#passForm').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(d.next!==d.again)return say('كلمتا المرور غير متطابقتين');
@@ -39,7 +39,7 @@ $('#files').onchange=async e=>{const files=[...e.target.files].slice(0,8-images.
 $('#login').onsubmit=async e=>{e.preventDefault();if(!API_URL)return say('الخدمة غير متاحة الآن');const b=e.submitter;b.disabled=true;say('جارٍ الدخول');
  try{token=(await api('login',Object.fromEntries(new FormData(e.target)))).token;sessionStorage.setItem('wz-token',token);e.target.reset();view(true);say('');await list()}catch(x){say(x.message)}b.disabled=false};
 f.onsubmit=async e=>{e.preventDefault();if(busy)return;$('#save').disabled=true;say('جارٍ الحفظ');
- try{await call('saveProduct',{product:{...Object.fromEntries(new FormData(f)),active:f.active.checked,images,size:Catalog.joinSize([f.w.value,f.l.value,f.d.value])}});f.reset();say('تم الحفظ');await list();tab('products')}catch{}$('#save').disabled=false};
-f.onreset=()=>{f.elements.id.value='';images=[];thumbs()};
+ try{await call('saveProduct',{product:{...Object.fromEntries(new FormData(f)),active:f.active.checked,images,status:f.sold.checked?'sold':f.status.value,size:Catalog.joinSize([f.w.value,f.l.value,f.d.value])}});f.reset();say('تم الحفظ');await list();tab('products')}catch{}$('#save').disabled=false};
+f.onreset=()=>{f.elements.id.value='';$('#del').hidden=true;images=[];thumbs()};
 $('#out').onclick=async()=>{try{await call('logout')}catch{}sessionStorage.clear();token=null;view(false)};
 if(token){view(true);list().catch(()=>{})}

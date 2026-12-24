@@ -5,10 +5,10 @@ function el(tag,props={},...kids){const e=Object.assign(document.createElement(t
 const pic=(u,p)=>u?el('img',{className:'ph',src:u,alt:p.name,loading:'lazy'}):el('div',{className:'ph'});
 function priceRow(p){const x=pricing(p);return el('div',{className:'price'},x.old&&el('s',{textContent:money(x.old)}),el('b',{textContent:money(x.current)}),x.save&&el('small',{textContent:'وفّر '+money(x.save)}))}
 const link=p=>new URL('product.html?id='+encodeURIComponent(p.id),location.href).href;
-function message(p){const x=pricing(p);return `${p.name} (${p.code}) بسعر ${money(x.current)}${x.old?' بدلًا من '+money(x.old):''}\n${link(p)}`}
+function message(p){const x=pricing(p);return `${p.status==='sold'?'أريد نفس تصميم: ':''}${p.name} (${p.code}) بسعر ${money(x.current)}${x.old?' بدلًا من '+money(x.old):''}\n${link(p)}`}
 const wa=text=>'https://wa.me/201114010151?text='+encodeURIComponent(text);
 function heart(p){const f=favs.includes(p.id);return el('button',{className:'fav',ariaPressed:String(f),ariaLabel:(f?'إزالة من المفضلة: ':'أضف للمفضلة: ')+p.name,onclick:()=>{favs=f?favs.filter(i=>i!==p.id):[...favs,p.id];try{localStorage.setItem('wz-favs',JSON.stringify(favs))}catch{}onFav();toast(f?'أزيل من المفضلة':'أضيف إلى المفضلة')}},el('img',{src:`assets/icons/heart-${f?'filled':'empty'}.webp`,alt:'',width:22,height:22}))}
-function card(p){const x=pricing(p),fresh=p.created&&Date.now()-Date.parse(p.created)<14*864e5;return el('article',{className:'card'},fresh&&el('span',{className:'new'+(x.pct?' low':''),textContent:'جديد'}),el('a',{href:link(p)},pic(p.images?.[0],p)),x.pct&&el('span',{className:'badge',textContent:`خصم ${x.pct}%`}),heart(p),
+function card(p){const x=pricing(p),fresh=p.created&&Date.now()-Date.parse(p.created)<14*864e5;return el('article',{className:'card'},fresh&&el('span',{className:'new'+(x.pct?' low':''),textContent:'جديد'}),el('a',{href:link(p)},pic(p.images?.[0],p)),p.status==='sold'&&el('p',{className:'sold',textContent:'تم البيع • متاح بنفس التصميم'}),x.pct&&el('span',{className:'badge',textContent:`خصم ${x.pct}%`}),heart(p),
  el('h3',{textContent:p.name}),el('small',{textContent:p.code}),priceRow(p),
  el('div',{className:'acts'},el('a',{className:'more',textContent:'عرض التفاصيل',href:link(p)}),el('a',{textContent:'واتساب',href:wa('استفسار عن '+message(p))})))}
 // يعرض النسخة المحفوظة فورًا ثم يحدّثها

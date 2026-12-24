@@ -1,14 +1,11 @@
 let cat='',onlyFav=false,ready=!API_URL,failed=false;
-function until(p){if(!p.saleEnd)return '';
- const days=Math.round((Date.parse(p.saleEnd)-Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date())))/864e5);
- return `ينتهي ${new Date(p.saleEnd+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} (${days?'الأيام المتبقية: '+days:'آخر يوم'})`}
 function render(){const all=ready?products:[],q=$('#q').value.trim().toLowerCase(),min=+$('#min').value||0,max=+$('#max').value||Infinity,color=$('#color').value,sort=$('#sort').value;
  const list=all.filter(p=>{const x=pricing(p);return (!cat||p.cat===cat)&&(!onlyFav||favs.includes(p.id))&&(p.name+' '+p.code).toLowerCase().includes(q)&&x.current>=min&&x.current<=max&&(!color||p.color===color)&&(!$('#sale').checked||x.old)});
  const by={low:(a,b)=>pricing(a).current-pricing(b).current,high:(a,b)=>pricing(b).current-pricing(a).current,off:(a,b)=>(pricing(b).pct||0)-(pricing(a).pct||0)}[sort];if(by)list.sort(by);
  $('#grid').replaceChildren(...(ready||failed?list.map(card):skeleton(4)));$('#empty').hidden=list.length>0||(!ready&&!failed);rooms(all);
  $('#empty').textContent=failed?'تعذر تحميل المنتجات، حدّث الصفحة.':products.length?'لا توجد منتجات مطابقة. اضغط «عرض الكل».':'لا توجد منتجات بعد.';
- const offers=all.filter(p=>pricing(p).old);$('#offers').hidden=!offers.length||!!(cat||q||onlyFav);
- $('#offerGrid').replaceChildren(...offers.map(p=>{const c=card(p);c.append(el('p',{className:'until',textContent:until(p)}));return c}));
+ const offers=all.filter(p=>pricing(p).old&&p.status!=='sold');$('#offers').hidden=!offers.length||!!(cat||q||onlyFav);
+ $('#offerGrid').replaceChildren(...offers.map(card));
  $('#favBtn').ariaPressed=onlyFav;$('#share').hidden=!(onlyFav&&list.length);
  $('#title').textContent=q?'نتائج البحث':onlyFav?'المفضلة':cat||'أحدث المنتجات';
  document.querySelectorAll('#cats button').forEach(b=>b.ariaPressed=b.textContent===cat)}
