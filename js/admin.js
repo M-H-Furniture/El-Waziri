@@ -26,7 +26,8 @@ function draw(){const q=$('#find').value.trim().toLowerCase();
   const btn=(t,c,fn)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className=c;x.onclick=fn;acts.append(x)};
   btn('تعديل','ghost',()=>edit(p));btn('حذف','danger',()=>ask(p));
   if(on){const v=document.createElement('a');v.href='product.html?id='+encodeURIComponent(p.id);v.target='_blank';v.textContent='عرض في الموقع';v.className='ghost';acts.append(v)}
-  d.append(`${p.name} (${p.code})${on?'':' - مخفي'}`,acts);return d}))}
+  const pic=document.createElement(p.images[0]?'img':'i'),info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');
+  if(p.images[0]){pic.src=p.images[0];pic.alt=''}title.textContent=p.name;meta.textContent=`${p.code} • ${p.cat} • ${Catalog.money(Catalog.pricing(p).current)}${on?'':' • مخفي'}`;info.append(title,meta);d.append(pic,info,acts);return d}))}
 async function list(){items=await call('adminList');draw()}
 $('#find').oninput=draw;
 $('#passForm').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(d.next!==d.again)return say('كلمتا المرور غير متطابقتين');
