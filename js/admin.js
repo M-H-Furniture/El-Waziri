@@ -9,12 +9,8 @@ function thumbs(){$('#thumbs').replaceChildren(...images.map((u,i)=>{const d=doc
  d.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',i)};d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();move(drag,i)};d.append(m);
  const btn=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;d.append(b)};
  if(i)btn('★ اجعلها رئيسية',()=>move(i,0));else d.append('الصورة الرئيسية');btn('حذف',()=>{images.splice(i,1);thumbs()});return d}))}
-function tab(name){for(const b of document.querySelectorAll('.tabs button')){const on=b.dataset.tab===name;b.ariaSelected=on;$('#'+b.dataset.tab).hidden=!on}
- if(name==='requests')requests().catch(()=>{})}
+function tab(name){for(const b of document.querySelectorAll('.tabs button')){const on=b.dataset.tab===name;b.ariaSelected=on;$('#'+b.dataset.tab).hidden=!on}}
 for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>tab(b.dataset.tab);
-async function requests(){const all=await call('adminRequests');$('#requests').replaceChildren(...(all.length?all.map(r=>{const d=document.createElement('div');d.className='item';
- const add=(t,h)=>{const x=document.createElement(h?'a':'p');x.textContent=t;if(h){x.href=h;x.target='_blank';x.rel='noopener';x.className='ghost'}d.append(x)};
- add(`${r.id} - ${r.name} - ${r.cat}`);add(r.details+(r.size?' | المقاسات: '+r.size:''));add('اتصال '+r.phone,'tel:'+r.phone);if(/^https:/.test(r.image))add('عرض الصورة',r.image);return d}):['لا توجد طلبات بعد.']))}
 tab('products');
 let items=[];
 function ask(p){$('#confirm p').textContent=`حذف «${p.name}» نهائيًا؟ لا يمكن التراجع.`;$('#confirm').showModal();
